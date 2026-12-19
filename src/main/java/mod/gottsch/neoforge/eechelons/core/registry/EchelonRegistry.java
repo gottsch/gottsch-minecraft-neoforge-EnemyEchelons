@@ -23,7 +23,7 @@ import mod.gottsch.neoforge.eechelons.core.config.EchelonExclusions;
 import mod.gottsch.neo.gottschcore.bst.Interval;
 import mod.gottsch.neo.gottschcore.bst.IntervalTree;
 import mod.gottsch.neo.gottschcore.random.WeightedCollection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import org.apache.commons.lang3.ObjectUtils;
@@ -43,7 +43,7 @@ import java.util.function.Predicate;
  * @author by Mark Gottschling on 6/2/2025
  */
 public class EchelonRegistry {
-    private static final ResourceLocation ALL_DIMENSION = ResourceLocation.fromNamespaceAndPath(".", ".");
+    private static final Identifier ALL_DIMENSION = Identifier.fromNamespaceAndPath(".", ".");
 
     /*
      * the lookup indexes. a rebuild fills a new instance and swaps it in with one (volatile) write,
@@ -59,18 +59,18 @@ public class EchelonRegistry {
         /*
          * map of echelons by dimension
          */
-        private final Multimap<ResourceLocation, EchelonConfigsHolder.Config> CONFIGS = ArrayListMultimap.create();
+        private final Multimap<Identifier, EchelonConfigsHolder.Config> CONFIGS = ArrayListMultimap.create();
 
         /*
          * map of echelons by dimension-mod (namespace) pair
          */
-        private final Map<Pair<ResourceLocation, String>, EchelonConfigsHolder.Config> CONFIGS_BY_MOD = Maps.newHashMap();
+        private final Map<Pair<Identifier, String>, EchelonConfigsHolder.Config> CONFIGS_BY_MOD = Maps.newHashMap();
 
         /*
          * map of echelons by dimension-mob pair.
          * this is for white-list mobs.
          */
-        private final Map<Pair<ResourceLocation, ResourceLocation>, EchelonConfigsHolder.Config> CONFIGS_BY_MOB = Maps.newHashMap();
+        private final Map<Pair<Identifier, Identifier>, EchelonConfigsHolder.Config> CONFIGS_BY_MOB = Maps.newHashMap();
 
         /*
          * the configs in the order they were indexed
@@ -221,7 +221,7 @@ public class EchelonRegistry {
         this.exclusions = exclusions == null ? EchelonExclusions.EMPTY : exclusions;
     }
 
-    public boolean isExcluded(ResourceLocation mobId) {
+    public boolean isExcluded(Identifier mobId) {
         return exclusions.isExcluded(mobId);
     }
 
@@ -286,17 +286,17 @@ public class EchelonRegistry {
 
         // build
         echelonConfig.getDimensions().forEach(dimension -> {
-            ResourceLocation dimensionKey;
+            Identifier dimensionKey;
             if (dimension.equals(".") || dimension.equals("*") || dimension.equals("*:*")) {
                 dimensionKey = ALL_DIMENSION;
             } else {
-                dimensionKey = ResourceLocation.parse(dimension);
+                dimensionKey = Identifier.parse(dimension);
             }
 
             if (!echelonConfig.getModWhitelist().isEmpty()) {
                 echelonConfig.getModWhitelist().forEach(mod -> {
                     // create a key pair
-                    Pair<ResourceLocation, String> keyPair = new ImmutablePair<>(dimensionKey, mod);
+                    Pair<Identifier, String> keyPair = new ImmutablePair<>(dimensionKey, mod);
                     if (!idx.CONFIGS_BY_MOD.containsKey(keyPair)) {
                         idx.CONFIGS_BY_MOD.put(keyPair, echelonConfig);
                     }
@@ -306,7 +306,7 @@ public class EchelonRegistry {
             if (!echelonConfig.getMobWhitelist().isEmpty()) {
                 echelonConfig.getMobWhitelist().forEach(mob -> {
                     // create a key pair
-                    Pair<ResourceLocation, ResourceLocation> keyPair = new ImmutablePair<>(dimensionKey, ResourceLocation.parse(mob));
+                    Pair<Identifier, Identifier> keyPair = new ImmutablePair<>(dimensionKey, Identifier.parse(mob));
                     if (!idx.CONFIGS_BY_MOB.containsKey(keyPair)) {
                         idx.CONFIGS_BY_MOB.put(keyPair, echelonConfig);
                     }
@@ -323,7 +323,7 @@ public class EchelonRegistry {
      * @return
      */
     public Optional<EchelonConfigsHolder.Config> getEchelonConfig(Mob mob) {
-        return getEchelonConfig(mob.level().dimension().location(), EntityType.getKey(mob.getType()));
+        return getEchelonConfig(mob.level().dimension().identifier(), EntityType.getKey(mob.getType()));
     }
 
     /**
@@ -331,14 +331,14 @@ public class EchelonRegistry {
      * @param mobId
      * @return
      */
-    public Optional<EchelonConfigsHolder.Config> getEchelonConfig(ResourceLocation dimension, ResourceLocation mobId) {
+    public Optional<EchelonConfigsHolder.Config> getEchelonConfig(Identifier dimension, Identifier mobId) {
         // an excluded mob is blacklisted from every config, regardless of whitelists
         if (isExcluded(mobId)) {
             return Optional.empty();
         }
         // read the indexes once, so the whole lookup sees one version of the registry
         Indexes idx = indexes;
-        Pair<ResourceLocation, ResourceLocation> keyPair = new ImmutablePair<>(dimension, mobId);
+        Pair<Identifier, Identifier> keyPair = new ImmutablePair<>(dimension, mobId);
         if (idx.CONFIGS_BY_MOB.containsKey(keyPair)) {
             return Optional.of(idx.CONFIGS_BY_MOB.get(keyPair));
         } else {
@@ -347,7 +347,7 @@ public class EchelonRegistry {
                 return Optional.of(idx.CONFIGS_BY_MOB.get(keyPair));
             } else {
                 // create a key pair for the mod
-                Pair<ResourceLocation, String> modKeyPair = new ImmutablePair<>(dimension, keyPair.getValue().getNamespace());
+                Pair<Identifier, String> modKeyPair = new ImmutablePair<>(dimension, keyPair.getValue().getNamespace());
                 // check by mod (ie whitelisted mods)
                 if (idx.CONFIGS_BY_MOD.containsKey(modKeyPair)) {
                     EchelonConfigsHolder.Config config = idx.CONFIGS_BY_MOD.get(modKeyPair);
@@ -376,15 +376,15 @@ public class EchelonRegistry {
         }
     }
 
-    public Optional<EchelonConfigsHolder.Config> searchEchelonsForMob(ResourceLocation dimension, Mob entity) {
+    public Optional<EchelonConfigsHolder.Config> searchEchelonsForMob(Identifier dimension, Mob entity) {
         return searchEchelonsForMob(dimension, EntityType.getKey(entity.getType()));
     }
 
-    public Optional<EchelonConfigsHolder.Config> searchEchelonsForMob(ResourceLocation dimension, ResourceLocation mob) {
+    public Optional<EchelonConfigsHolder.Config> searchEchelonsForMob(Identifier dimension, Identifier mob) {
         return searchEchelonsForMob(indexes, dimension, mob);
     }
 
-    private Optional<EchelonConfigsHolder.Config> searchEchelonsForMob(Indexes idx, ResourceLocation dimension, ResourceLocation mob) {
+    private Optional<EchelonConfigsHolder.Config> searchEchelonsForMob(Indexes idx, Identifier dimension, Identifier mob) {
         Optional<EchelonConfigsHolder.Config> echelon = Optional.empty();
         if (isExcluded(mob)) {
             return echelon;

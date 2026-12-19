@@ -23,7 +23,7 @@ import mod.gottsch.neoforge.eechelons.core.config.NameConfigsHolder;
 import mod.gottsch.neoforge.eechelons.core.registry.DifficultyNameRegistry;
 import mod.gottsch.neoforge.eechelons.core.registry.DifficultyNameRegistryEntry;
 import mod.gottsch.neoforge.eechelons.core.registry.EchelonRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -40,10 +40,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Mark Gottschling on 11/03/2026
  */
 public class EchelonRegistryDataTest {
-    private static final ResourceLocation OVERWORLD = ResourceLocation.fromNamespaceAndPath("minecraft", "overworld");
-    private static final ResourceLocation ZOMBIE = ResourceLocation.fromNamespaceAndPath("minecraft", "zombie");
-    private static final ResourceLocation SKELETON = ResourceLocation.fromNamespaceAndPath("dungeons2", "skeleton");
-    private static final ResourceLocation BOSS = ResourceLocation.fromNamespaceAndPath("dungeons2", "boss");
+    private static final Identifier OVERWORLD = Identifier.fromNamespaceAndPath("minecraft", "overworld");
+    private static final Identifier ZOMBIE = Identifier.fromNamespaceAndPath("minecraft", "zombie");
+    private static final Identifier SKELETON = Identifier.fromNamespaceAndPath("dungeons2", "skeleton");
+    private static final Identifier BOSS = Identifier.fromNamespaceAndPath("dungeons2", "boss");
 
     /*
      * a toml (ie. code) config, built the way ObjectConverter builds it: plain setters, no derived structures.
@@ -68,7 +68,7 @@ public class EchelonRegistryDataTest {
     }
 
     private static EchelonConfigsHolder.Config dataConfig(String id, String json) {
-        return EchelonDataCodecs.decodeEchelonConfig(ResourceLocation.parse(id), JsonParser.parseString(json));
+        return EchelonDataCodecs.decodeEchelonConfig(Identifier.parse(id), JsonParser.parseString(json));
     }
 
     private static String echelons(int difficulty) {
@@ -152,7 +152,7 @@ public class EchelonRegistryDataTest {
         assertEquals("toml:catch_all", registry.getEchelonConfig(OVERWORLD, ZOMBIE).map(EchelonConfigsHolder.Config::getId).orElse(null));
 
         EchelonDataLoader.Result<EchelonExclusions> result = EchelonDataLoader.loadExclusions(Map.of(
-                ResourceLocation.fromNamespaceAndPath("dungeons2", "dungeons2"), JsonParser.parseString("{\"mods\": [\"dungeons2\"]}")));
+                Identifier.fromNamespaceAndPath("dungeons2", "dungeons2"), JsonParser.parseString("{\"mods\": [\"dungeons2\"]}")));
         assertTrue(result.getErrors().isEmpty(), result.getErrors().toString());
         registry.setExclusions(EchelonExclusions.merge(result.getValues()));
 
@@ -187,11 +187,11 @@ public class EchelonRegistryDataTest {
         assertEquals("toml:overworld", registry.searchEchelonsForMob(OVERWORLD, ZOMBIE).map(EchelonConfigsHolder.Config::getId).orElse(null));
         assertEquals("toml:overworld", registry.getEchelonConfig(OVERWORLD, ZOMBIE).map(EchelonConfigsHolder.Config::getId).orElse(null));
         // and in another dimension, on to the catch-all
-        ResourceLocation nether = ResourceLocation.fromNamespaceAndPath("minecraft", "the_nether");
+        Identifier nether = Identifier.fromNamespaceAndPath("minecraft", "the_nether");
         assertEquals("toml:catch_all", registry.getEchelonConfig(nether, ZOMBIE).map(EchelonConfigsHolder.Config::getId).orElse(null));
         // the whitelisted mod and mob still get their own configs
         assertEquals("toml:dungeons2", registry.getEchelonConfig(OVERWORLD, SKELETON).map(EchelonConfigsHolder.Config::getId).orElse(null));
-        assertEquals("toml:creeper", registry.getEchelonConfig(OVERWORLD, ResourceLocation.fromNamespaceAndPath("minecraft", "creeper")).map(EchelonConfigsHolder.Config::getId).orElse(null));
+        assertEquals("toml:creeper", registry.getEchelonConfig(OVERWORLD, Identifier.fromNamespaceAndPath("minecraft", "creeper")).map(EchelonConfigsHolder.Config::getId).orElse(null));
 
         // a mob whitelist only config is never picked for other mobs, even when it comes first
         EchelonRegistry mobFirst = new EchelonRegistry();
@@ -205,7 +205,7 @@ public class EchelonRegistryDataTest {
         vanilla.setMobBlacklist(new ArrayList<>(List.of("minecraft:cow")));
         blacklisted.register(vanilla);
         blacklisted.register(tomlConfig("toml:catch_all", null, List.of("."), List.of(), List.of()));
-        assertTrue(blacklisted.getEchelonConfig(OVERWORLD, ResourceLocation.fromNamespaceAndPath("minecraft", "cow")).isEmpty());
+        assertTrue(blacklisted.getEchelonConfig(OVERWORLD, Identifier.fromNamespaceAndPath("minecraft", "cow")).isEmpty());
     }
 
     private static EchelonConfigsHolder.Config replacing(EchelonConfigsHolder.Config config) {
@@ -286,7 +286,7 @@ public class EchelonRegistryDataTest {
         assertEquals("Exclusions: mods=[dungeons2] mobs=[]", dump.get(dump.size() - 1));
 
         DifficultyNameRegistryEntry names = new DifficultyNameRegistryEntry();
-        names.setId(ResourceLocation.fromNamespaceAndPath("toml", "dump_names"));
+        names.setId(Identifier.fromNamespaceAndPath("toml", "dump_names"));
         names.registerDifficultyName(2, "Captain");
         names.registerDifficultyName(1, "Brute");
         List<String> nameDump = RegistryDump.names(List.of(names), List.of());
@@ -337,7 +337,7 @@ public class EchelonRegistryDataTest {
 
         // and the datapack form accepts them too
         EchelonDataLoader.Result<NameConfigsHolder.NameConfig> result = EchelonDataLoader.loadNameConfigs(Map.of(
-                ResourceLocation.fromNamespaceAndPath("eechelonstest", "wildcards"), JsonParser.parseString(
+                Identifier.fromNamespaceAndPath("eechelonstest", "wildcards"), JsonParser.parseString(
                         "{\"mob_whitelist\": [\"minecraft:*\"], \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"Brute\"}]}")));
         assertTrue(result.getErrors().isEmpty(), result.getErrors().toString());
         assertEquals(List.of("minecraft"), new DifficultyNameRegistryEntry(result.getValues().get(0)).getModWhitelist());
@@ -346,24 +346,24 @@ public class EchelonRegistryDataTest {
     @Test
     public void difficultyNamesAreSortedAndKeepToml() {
         DifficultyNameRegistryEntry toml = new DifficultyNameRegistryEntry();
-        toml.setId(ResourceLocation.fromNamespaceAndPath("toml", "names"));
+        toml.setId(Identifier.fromNamespaceAndPath("toml", "names"));
         DifficultyNameRegistry.register(List.of(toml));
 
         EchelonDataLoader.Result<NameConfigsHolder.NameConfig> result = EchelonDataLoader.loadNameConfigs(Map.of(
-                ResourceLocation.fromNamespaceAndPath("eechelonstest", "b"), JsonParser.parseString("{\"load_order\": 5, \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"B\"}]}"),
-                ResourceLocation.fromNamespaceAndPath("eechelonstest", "a"), JsonParser.parseString("{\"load_order\": 5, \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"A\"}]}"),
-                ResourceLocation.fromNamespaceAndPath("eechelonstest", "c"), JsonParser.parseString("{\"load_order\": 0, \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"C\"}]}")));
+                Identifier.fromNamespaceAndPath("eechelonstest", "b"), JsonParser.parseString("{\"load_order\": 5, \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"B\"}]}"),
+                Identifier.fromNamespaceAndPath("eechelonstest", "a"), JsonParser.parseString("{\"load_order\": 5, \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"A\"}]}"),
+                Identifier.fromNamespaceAndPath("eechelonstest", "c"), JsonParser.parseString("{\"load_order\": 0, \"difficulty_names\": [{\"difficulty\": 1, \"name\": \"C\"}]}")));
         assertTrue(result.getErrors().isEmpty(), result.getErrors().toString());
         DifficultyNameRegistry.setDataEntries(result.getValues().stream().map(DifficultyNameRegistryEntry::new).toList());
 
         List<String> ids = DifficultyNameRegistry.getEntries().stream().map(e -> e.getId().toString())
                 .filter(id -> id.startsWith("eechelonstest:") || id.equals("toml:names")).toList();
         assertEquals(List.of("eechelonstest:c", "eechelonstest:a", "eechelonstest:b", "toml:names"), ids);
-        assertEquals(Optional.of("A"), DifficultyNameRegistry.getById(ResourceLocation.fromNamespaceAndPath("eechelonstest", "a")).flatMap(e -> e.getDifficultyName(1)));
+        assertEquals(Optional.of("A"), DifficultyNameRegistry.getById(Identifier.fromNamespaceAndPath("eechelonstest", "a")).flatMap(e -> e.getDifficultyName(1)));
 
         // a reload without data keeps the toml entry
         DifficultyNameRegistry.setDataEntries(List.of());
-        assertTrue(DifficultyNameRegistry.getById(ResourceLocation.fromNamespaceAndPath("toml", "names")).isPresent());
-        assertTrue(DifficultyNameRegistry.getById(ResourceLocation.fromNamespaceAndPath("eechelonstest", "a")).isEmpty());
+        assertTrue(DifficultyNameRegistry.getById(Identifier.fromNamespaceAndPath("toml", "names")).isPresent());
+        assertTrue(DifficultyNameRegistry.getById(Identifier.fromNamespaceAndPath("eechelonstest", "a")).isEmpty());
     }
 }

@@ -24,7 +24,7 @@ version="1.1.0" #mandatory
 displayName="Enemy Echelons" #mandatory
 
 # A URL to query for updates for this mod. See the JSON update specification https://docs.neoforged.net/docs/misc/updatechecker/
-updateJSONURL="https://raw.githubusercontent.com/gottsch/gottsch-minecraft-neoforge-EnemyEchelons/1.21.1-api-main/update.json"
+updateJSONURL="https://raw.githubusercontent.com/gottsch/gottsch-minecraft-neoforge-EnemyEchelons/26.1.2-api-main/update.json"
 
 # A URL for the "homepage" for this mod, displayed in the mod UI
 displayURL="https://www.curseforge.com/minecraft/mc-mods/enemy-echelons" #optional
@@ -52,8 +52,8 @@ A mod that assigns levels and attribute modifications to mobs based on the world
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
-#[[mixins]]
-#config="${mod_id}.mixins.json"
+[[mixins]]
+config="eechelonsapi.mixins.json"
 
 # The [[accessTransformers]] block allows you to declare where your AT file is.
 # If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
@@ -73,7 +73,7 @@ type="required" #mandatory
 # Optional field describing why the dependency is required or why it is incompatible
 # reason="..."
 # The version range of the dependency
-versionRange="[21.1.89,)" #mandatory
+versionRange="[26.1.2.130,)" #mandatory
 # An ordering relationship for the dependency.
 # BEFORE - This mod is loaded BEFORE the dependency
 # AFTER - This mod is loaded AFTER the dependency
@@ -86,7 +86,7 @@ side="BOTH"
 modId="minecraft"
 type="required"
 # This version range declares a minimum of the current minecraft version up to but not including the next major version
-versionRange="[1.21.1]"
+versionRange="[26.1.2]"
 ordering="NONE"
 side="BOTH"
 
@@ -94,7 +94,7 @@ side="BOTH"
 modId="gottschcore"
 type="required"
 # This version range declares a minimum of the current minecraft version up to but not including the next major version
-versionRange="[2.7.0,3.0.0)"
+versionRange="[2.10.0,3.0.0)"
 ordering="AFTER"
 side="BOTH"
 

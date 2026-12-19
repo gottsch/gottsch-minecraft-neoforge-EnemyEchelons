@@ -16,7 +16,7 @@
 package mod.gottsch.neoforge.eechelons.core.registry;
 
 import com.google.common.collect.Maps;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import org.apache.commons.lang3.ObjectUtils;
@@ -33,7 +33,7 @@ import java.util.function.Predicate;
  * @author by Mark Gottschling on 5/28/2025
  */
 public class DifficultyNameRegistry {
-    private static final ResourceLocation ALL_MOBS = ResourceLocation.fromNamespaceAndPath(".", ".");
+    private static final Identifier ALL_MOBS = Identifier.fromNamespaceAndPath(".", ".");
 
     /*
      * the lookup maps. a rebuild fills a new instance and swaps it in with one (volatile) write,
@@ -41,9 +41,9 @@ public class DifficultyNameRegistry {
      */
     private static class Indexes {
         // ie Map<ID, Entry>. linked so that searches follow registration order.
-        private final Map<ResourceLocation, DifficultyNameRegistryEntry> REGISTRY = Maps.newLinkedHashMap();
+        private final Map<Identifier, DifficultyNameRegistryEntry> REGISTRY = Maps.newLinkedHashMap();
 
-        private final Map<ResourceLocation, DifficultyNameRegistryEntry> BY_MOB = Maps.newHashMap();
+        private final Map<Identifier, DifficultyNameRegistryEntry> BY_MOB = Maps.newHashMap();
 
         private final Map<String, DifficultyNameRegistryEntry> BY_MOD = Maps.newHashMap();
     }
@@ -55,7 +55,7 @@ public class DifficultyNameRegistry {
      * registered through register() (ie. toml or code), and vice versa.
      */
     private static final List<DifficultyNameRegistryEntry> REGISTERED = new ArrayList<>();
-    private static final Map<ResourceLocation, DifficultyNameRegistryEntry> REGISTERED_BY_KEY = Maps.newLinkedHashMap();
+    private static final Map<Identifier, DifficultyNameRegistryEntry> REGISTERED_BY_KEY = Maps.newLinkedHashMap();
     private static final List<DifficultyNameRegistryEntry> DATA_ENTRIES = new ArrayList<>();
 
     private static final Comparator<DifficultyNameRegistryEntry> LOAD_ORDER = Comparator
@@ -133,7 +133,7 @@ public class DifficultyNameRegistry {
             idx.REGISTRY.put(entry.getId(), entry);
 
             // scan the mob white/black list to see if there are any wildcards and move to mod lists.
-            Predicate<ResourceLocation> isWildcard = mob -> mob.getPath().equals("*");
+            Predicate<Identifier> isWildcard = mob -> mob.getPath().equals("*");
             entry.getMobWhitelist().stream().filter(isWildcard)
                     .forEach(mob -> {
                         entry.getModWhitelist().add(mob.getNamespace());
@@ -179,7 +179,7 @@ public class DifficultyNameRegistry {
     public static Optional<DifficultyNameRegistryEntry> getDifficultyEntry(Mob mob) {
         // read the indexes once, so the whole lookup sees one version of the registry
         Indexes idx = INDEXES;
-        ResourceLocation mobId =  EntityType.getKey(mob.getType());
+        Identifier mobId =  EntityType.getKey(mob.getType());
         if (idx.BY_MOB.containsKey(mobId)) {
             return Optional.of(idx.BY_MOB.get(mobId));
         }
@@ -189,11 +189,11 @@ public class DifficultyNameRegistry {
         }
     }
 
-    public static Optional<DifficultyNameRegistryEntry> searchForMob(ResourceLocation dimension, Mob entity) {
+    public static Optional<DifficultyNameRegistryEntry> searchForMob(Identifier dimension, Mob entity) {
         return searchForMob(INDEXES, EntityType.getKey(entity.getType()));
     }
 
-    private static Optional<DifficultyNameRegistryEntry> searchForMob(Indexes idx, ResourceLocation mob) {
+    private static Optional<DifficultyNameRegistryEntry> searchForMob(Indexes idx, Identifier mob) {
         for (DifficultyNameRegistryEntry e : idx.REGISTRY.values()) {
             // find the first valid config - ie in the mod whitelist and not in the blacklists
 
@@ -214,12 +214,12 @@ public class DifficultyNameRegistry {
         return Optional.empty();
     }
 
-    public static synchronized Optional<DifficultyNameRegistryEntry> register(ResourceLocation key, DifficultyNameRegistryEntry entry) {
+    public static synchronized Optional<DifficultyNameRegistryEntry> register(Identifier key, DifficultyNameRegistryEntry entry) {
         REGISTERED_BY_KEY.put(key, entry);
         return Optional.ofNullable(INDEXES.REGISTRY.put(key, entry));
     }
 
-    public static Optional<DifficultyNameRegistryEntry> getById(ResourceLocation key) {
+    public static Optional<DifficultyNameRegistryEntry> getById(Identifier key) {
         return Optional.ofNullable(INDEXES.REGISTRY.get(key));
     }
 

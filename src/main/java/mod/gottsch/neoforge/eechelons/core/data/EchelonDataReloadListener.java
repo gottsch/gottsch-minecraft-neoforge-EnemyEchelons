@@ -15,9 +15,10 @@
  */
 package mod.gottsch.neoforge.eechelons.core.data;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -29,20 +30,19 @@ import java.util.function.Consumer;
  * Reads every json file in a data folder on server start and on /reload, and hands them to a handler.
  * @author Mark Gottschling on 11/03/2026
  */
-public class EchelonDataReloadListener extends SimpleJsonResourceReloadListener {
-    private static final Gson GSON = new Gson();
+public class EchelonDataReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
+    private final Consumer<Map<Identifier, JsonElement>> handler;
 
-    private final Consumer<Map<ResourceLocation, JsonElement>> handler;
-
-    // PORT-CHECK: 1.21.1 SimpleJsonResourceReloadListener still takes (Gson, String directory) and apply(Map<ResourceLocation,
-    // JsonElement>, ...); 1.21.2 changed both. Confirm the directory scan still includes the echelons/exclusions sub-folder.
-    public EchelonDataReloadListener(String directory, Consumer<Map<ResourceLocation, JsonElement>> handler) {
-        super(GSON, directory);
+    // 26.1: the listener decodes through a codec and lists files with a FileToIdConverter; the
+    // pass-through JSON codec keeps the raw files for EchelonDataLoader, and json(directory) still
+    // scans sub-folders (echelons/exclusions)
+    public EchelonDataReloadListener(String directory, Consumer<Map<Identifier, JsonElement>> handler) {
+        super(ExtraCodecs.JSON, FileToIdConverter.json(directory));
         this.handler = handler;
     }
 
     @Override
-    protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resourceManager, ProfilerFiller profiler) {
+    protected void apply(Map<Identifier, JsonElement> files, ResourceManager resourceManager, ProfilerFiller profiler) {
         handler.accept(files);
     }
 }

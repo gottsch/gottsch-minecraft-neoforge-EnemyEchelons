@@ -15,7 +15,7 @@
  */
 package mod.gottsch.neoforge.eechelons.core.config;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -35,9 +35,9 @@ public class EchelonExclusions {
     // mod ids (namespaces)
     private final Set<String> mods;
     // mob ids
-    private final Set<ResourceLocation> mobs;
+    private final Set<Identifier> mobs;
 
-    public EchelonExclusions(Collection<String> mods, Collection<ResourceLocation> mobs) {
+    public EchelonExclusions(Collection<String> mods, Collection<Identifier> mobs) {
         this.mods = Collections.unmodifiableSet(new LinkedHashSet<>(mods));
         this.mobs = Collections.unmodifiableSet(new LinkedHashSet<>(mobs));
     }
@@ -49,7 +49,7 @@ public class EchelonExclusions {
      */
     public static EchelonExclusions merge(Collection<EchelonExclusions> exclusions) {
         Set<String> mods = new LinkedHashSet<>();
-        Set<ResourceLocation> mobs = new LinkedHashSet<>();
+        Set<Identifier> mobs = new LinkedHashSet<>();
         exclusions.forEach(e -> {
             mods.addAll(e.getMods());
             mobs.addAll(e.getMobs());
@@ -57,7 +57,7 @@ public class EchelonExclusions {
         return mods.isEmpty() && mobs.isEmpty() ? EMPTY : new EchelonExclusions(mods, mobs);
     }
 
-    public boolean isExcluded(ResourceLocation mobId) {
+    public boolean isExcluded(Identifier mobId) {
         return mods.contains(mobId.getNamespace()) || mobs.contains(mobId);
     }
 
@@ -69,7 +69,7 @@ public class EchelonExclusions {
         return mods;
     }
 
-    public Set<ResourceLocation> getMobs() {
+    public Set<Identifier> getMobs() {
         return mobs;
     }
 

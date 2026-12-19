@@ -28,13 +28,16 @@ import java.util.function.Supplier;
  * @author Mark Gottschling on 2/15/2025
  */
 public class ModDataAttachements {
+    /** the field an attachment's value is saved under; 1.21.1 saved the bare value, see {@link LegacyDifficulty} */
+    static final String VALUE = "value";
+
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, EEchelonsApiMod.MODID);
 
     public static final Supplier<AttachmentType<Integer>> DIFFICULTY = ATTACHMENT_TYPES.register(
-            "difficulty", () -> AttachmentType.builder(() -> -1).serialize(Codec.INT).build());
+            "difficulty", () -> AttachmentType.builder(() -> -1).serialize(Codec.INT.fieldOf(VALUE)).build());
 
     public static final Supplier<AttachmentType<String>> DIFFICULTY_NAME = ATTACHMENT_TYPES.register(
-            "difficulty_name", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING).build());
+            "difficulty_name", () -> AttachmentType.builder(() -> "").serialize(Codec.STRING.fieldOf(VALUE)).build());
 
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
