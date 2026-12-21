@@ -26,7 +26,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 
@@ -37,7 +38,7 @@ import java.util.Optional;
  * @author Mark Gottschling on Jul 31, 2022
  *
  */
-@EventBusSubscriber(modid = EEchelonsApiMod.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = EEchelonsApiMod.MODID)
 public class WorldEventHandler {
 
 	/**
@@ -48,12 +49,12 @@ public class WorldEventHandler {
 	// PORT-CHECK: AddReloadListenerEvent is net.neoforged.neoforge.event.AddReloadListenerEvent in 21.1, with
 	// addListener(PreparableReloadListener). Confirm it fires on the GAME bus and on /reload.
 	@SubscribeEvent
-	public static void onAddReloadListeners(AddReloadListenerEvent event) {
-		event.addListener(new EchelonDataReloadListener(EchelonDataLoader.ECHELONS_DIRECTORY,
+	public static void onAddReloadListeners(AddServerReloadListenersEvent event) {
+		event.addListener(Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "echelons"), new EchelonDataReloadListener(EchelonDataLoader.ECHELONS_DIRECTORY,
 				files -> EchelonDataLoader.applyEchelonConfigs(EchelonManager.REGISTRY, files)));
-		event.addListener(new EchelonDataReloadListener(EchelonDataLoader.EXCLUSIONS_DIRECTORY,
+		event.addListener(Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "exclusions"), new EchelonDataReloadListener(EchelonDataLoader.EXCLUSIONS_DIRECTORY,
 				files -> EchelonDataLoader.applyExclusions(EchelonManager.REGISTRY, files)));
-		event.addListener(new EchelonDataReloadListener(EchelonDataLoader.DIFFICULTY_NAMES_DIRECTORY,
+		event.addListener(Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "difficulty_names"), new EchelonDataReloadListener(EchelonDataLoader.DIFFICULTY_NAMES_DIRECTORY,
 				EchelonDataLoader::applyNameConfigs));
 	}
 

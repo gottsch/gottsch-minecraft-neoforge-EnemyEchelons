@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "mod.gottsch.neoforge.eechelons.core.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "EntityMixin",
+    "ITagValueInputMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

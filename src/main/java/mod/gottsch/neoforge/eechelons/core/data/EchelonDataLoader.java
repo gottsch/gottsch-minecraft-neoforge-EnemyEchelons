@@ -23,7 +23,7 @@ import mod.gottsch.neoforge.eechelons.core.config.NameConfigsHolder;
 import mod.gottsch.neoforge.eechelons.core.registry.DifficultyNameRegistry;
 import mod.gottsch.neoforge.eechelons.core.registry.DifficultyNameRegistryEntry;
 import mod.gottsch.neoforge.eechelons.core.registry.EchelonRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,8 +63,8 @@ public final class EchelonDataLoader {
         }
     }
 
-    public static Result<EchelonConfigsHolder.Config> loadEchelonConfigs(Map<ResourceLocation, JsonElement> files) {
-        Map<ResourceLocation, JsonElement> configs = new TreeMap<>();
+    public static Result<EchelonConfigsHolder.Config> loadEchelonConfigs(Map<Identifier, JsonElement> files) {
+        Map<Identifier, JsonElement> configs = new TreeMap<>();
         files.forEach((id, json) -> {
             if (!id.getPath().startsWith(EXCLUSIONS_PREFIX)) {
                 configs.put(id, json);
@@ -73,15 +73,15 @@ public final class EchelonDataLoader {
         return load(ECHELONS_DIRECTORY, configs, EchelonDataCodecs::decodeEchelonConfig);
     }
 
-    public static Result<NameConfigsHolder.NameConfig> loadNameConfigs(Map<ResourceLocation, JsonElement> files) {
+    public static Result<NameConfigsHolder.NameConfig> loadNameConfigs(Map<Identifier, JsonElement> files) {
         return load(DIFFICULTY_NAMES_DIRECTORY, files, EchelonDataCodecs::decodeNameConfig);
     }
 
-    public static Result<EchelonExclusions> loadExclusions(Map<ResourceLocation, JsonElement> files) {
+    public static Result<EchelonExclusions> loadExclusions(Map<Identifier, JsonElement> files) {
         return load(EXCLUSIONS_DIRECTORY, files, (id, json) -> EchelonDataCodecs.decodeExclusions(json));
     }
 
-    private static <T> Result<T> load(String directory, Map<ResourceLocation, JsonElement> files, BiFunction<ResourceLocation, JsonElement, T> decoder) {
+    private static <T> Result<T> load(String directory, Map<Identifier, JsonElement> files, BiFunction<Identifier, JsonElement, T> decoder) {
         Result<T> result = new Result<>();
         // sorted, so that the load (and the log) is the same every time
         new TreeMap<>(files).forEach((id, json) -> {
@@ -99,7 +99,7 @@ public final class EchelonDataLoader {
      * @param id
      * @return the path of the file within a datapack, ex. data/mymod/echelons/deep.json
      */
-    public static String filePath(String directory, ResourceLocation id) {
+    public static String filePath(String directory, Identifier id) {
         return "data/" + id.getNamespace() + "/" + directory + "/" + id.getPath() + ".json";
     }
 
@@ -107,14 +107,14 @@ public final class EchelonDataLoader {
      * apply to registries
      */
 
-    public static void applyEchelonConfigs(EchelonRegistry registry, Map<ResourceLocation, JsonElement> files) {
+    public static void applyEchelonConfigs(EchelonRegistry registry, Map<Identifier, JsonElement> files) {
         Result<EchelonConfigsHolder.Config> result = loadEchelonConfigs(files);
         result.getErrors().forEach(EEchelonsApiMod.LOGGER::error);
         registry.setDataConfigs(result.getValues());
         EEchelonsApiMod.LOGGER.info("loaded {} echelon config(s) from data", result.getValues().size());
     }
 
-    public static void applyExclusions(EchelonRegistry registry, Map<ResourceLocation, JsonElement> files) {
+    public static void applyExclusions(EchelonRegistry registry, Map<Identifier, JsonElement> files) {
         Result<EchelonExclusions> result = loadExclusions(files);
         result.getErrors().forEach(EEchelonsApiMod.LOGGER::error);
         EchelonExclusions exclusions = EchelonExclusions.merge(result.getValues());
@@ -122,7 +122,7 @@ public final class EchelonDataLoader {
         EEchelonsApiMod.LOGGER.info("loaded echelon exclusions from data -> {}", exclusions);
     }
 
-    public static void applyNameConfigs(Map<ResourceLocation, JsonElement> files) {
+    public static void applyNameConfigs(Map<Identifier, JsonElement> files) {
         Result<NameConfigsHolder.NameConfig> result = loadNameConfigs(files);
         result.getErrors().forEach(EEchelonsApiMod.LOGGER::error);
         DifficultyNameRegistry.setDataEntries(result.getValues().stream().map(DifficultyNameRegistryEntry::new).toList());

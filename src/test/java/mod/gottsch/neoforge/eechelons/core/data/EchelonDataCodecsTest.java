@@ -23,7 +23,7 @@ import com.google.gson.JsonParser;
 import mod.gottsch.neoforge.eechelons.core.config.EchelonConfigsHolder;
 import mod.gottsch.neoforge.eechelons.core.config.EchelonExclusions;
 import mod.gottsch.neoforge.eechelons.core.config.NameConfigsHolder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -41,8 +41,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * @author Mark Gottschling on 11/03/2026
  */
 public class EchelonDataCodecsTest {
-    private static final ResourceLocation DEEP_DARK = ResourceLocation.fromNamespaceAndPath("eechelonstest", "deep_dark");
-    private static final ResourceLocation BRUTES = ResourceLocation.fromNamespaceAndPath("eechelonstest", "brutes");
+    private static final Identifier DEEP_DARK = Identifier.fromNamespaceAndPath("eechelonstest", "deep_dark");
+    private static final Identifier BRUTES = Identifier.fromNamespaceAndPath("eechelonstest", "brutes");
 
     static JsonElement json(String resource) {
         try (Reader reader = reader(resource)) {
@@ -155,7 +155,7 @@ public class EchelonDataCodecsTest {
         EchelonExclusions exclusions = EchelonDataCodecs.decodeExclusions(json("/data/eechelonstest/echelons/exclusions/eechelonstest.json"));
         // the mob wildcard moves to the mods
         assertEquals(Set.of("dungeons2", "othermod"), exclusions.getMods());
-        assertEquals(Set.of(ResourceLocation.fromNamespaceAndPath("minecraft", "warden")), exclusions.getMobs());
+        assertEquals(Set.of(Identifier.fromNamespaceAndPath("minecraft", "warden")), exclusions.getMobs());
     }
 
     @Test
@@ -170,7 +170,7 @@ public class EchelonDataCodecsTest {
 
     @Test
     public void unknownKeyIsAnErrorNamingTheFile() {
-        ResourceLocation bad = ResourceLocation.fromNamespaceAndPath("eechelonstest", "bad_key");
+        Identifier bad = Identifier.fromNamespaceAndPath("eechelonstest", "bad_key");
         Result result = load(Map.of(
                 DEEP_DARK, json("/data/eechelonstest/echelons/deep_dark.json"),
                 bad, parse("{\"hp_factr\": 0.2, \"echelons\": [{\"min\": 0, \"max\": 10, \"histogram\": [{\"difficulty\": 1, \"weight\": 1.0}]}]}")));
@@ -184,7 +184,7 @@ public class EchelonDataCodecsTest {
 
     @Test
     public void nestedUnknownKeyIsAnError() {
-        ResourceLocation bad = ResourceLocation.fromNamespaceAndPath("eechelonstest", "nested");
+        Identifier bad = Identifier.fromNamespaceAndPath("eechelonstest", "nested");
         Result result = load(Map.of(bad, parse(
                 "{\"echelons\": [{\"min\": 0, \"max\": 10, \"histogram\": [{\"difficulty\": 1, \"wieght\": 1.0}]}]}")));
         assertEquals(1, result.errors().size());
@@ -195,7 +195,7 @@ public class EchelonDataCodecsTest {
 
     @Test
     public void badValueIsAnErrorNamingTheFile() {
-        ResourceLocation bad = ResourceLocation.fromNamespaceAndPath("eechelonstest", "bad_value");
+        Identifier bad = Identifier.fromNamespaceAndPath("eechelonstest", "bad_value");
         Result result = load(Map.of(bad, parse(
                 "{\"hp_factor\": \"lots\", \"echelons\": [{\"min\": 0, \"max\": 10, \"histogram\": [{\"difficulty\": 1, \"weight\": 1.0}]}]}")));
         assertEquals(1, result.errors().size());
@@ -245,7 +245,7 @@ public class EchelonDataCodecsTest {
         assertTrue(names.getErrors().get(0).contains("data/eechelonstest/difficulty_names/brutes.json"), names.getErrors().get(0));
         assertTrue(names.getValues().isEmpty());
 
-        ResourceLocation exclusionId = ResourceLocation.fromNamespaceAndPath("eechelonstest", "bad");
+        Identifier exclusionId = Identifier.fromNamespaceAndPath("eechelonstest", "bad");
         EchelonDataLoader.Result<EchelonExclusions> exclusions = EchelonDataLoader.loadExclusions(Map.of(exclusionId, parse(
                 "{\"mods\": [\"dungeons2\"], \"entities\": []}")));
         assertEquals(1, exclusions.getErrors().size());
@@ -255,7 +255,7 @@ public class EchelonDataCodecsTest {
 
     @Test
     public void echelonsListenerSkipsTheExclusionsFolder() {
-        ResourceLocation exclusion = ResourceLocation.fromNamespaceAndPath("eechelonstest", "exclusions/eechelonstest");
+        Identifier exclusion = Identifier.fromNamespaceAndPath("eechelonstest", "exclusions/eechelonstest");
         Result result = load(Map.of(
                 DEEP_DARK, json("/data/eechelonstest/echelons/deep_dark.json"),
                 exclusion, json("/data/eechelonstest/echelons/exclusions/eechelonstest.json")));
@@ -265,7 +265,7 @@ public class EchelonDataCodecsTest {
 
     private record Result(List<String> ids, List<String> errors) {}
 
-    private static Result load(Map<ResourceLocation, JsonElement> files) {
+    private static Result load(Map<Identifier, JsonElement> files) {
         EchelonDataLoader.Result<EchelonConfigsHolder.Config> result = EchelonDataLoader.loadEchelonConfigs(files);
         return new Result(result.getValues().stream().map(EchelonConfigsHolder.Config::getId).toList(), result.getErrors());
     }

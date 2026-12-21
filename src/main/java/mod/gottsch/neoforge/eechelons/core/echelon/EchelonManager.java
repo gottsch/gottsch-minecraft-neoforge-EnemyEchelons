@@ -20,7 +20,7 @@ import mod.gottsch.neoforge.eechelons.core.config.EchelonConfigsHolder;
 import mod.gottsch.neoforge.eechelons.core.data.ModDataAttachements;
 import mod.gottsch.neoforge.eechelons.core.registry.DifficultyNameRegistry;
 import mod.gottsch.neoforge.eechelons.core.registry.EchelonRegistry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -38,14 +38,14 @@ public class EchelonManager {
 
 	private static final int DIFFICULTY_NOT_SET = -1;
 
-	private static final ResourceLocation ECHELON_MAX_HEALTH_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "max_health_modifier");
-	private static final ResourceLocation ECHELON_ATTACK_DAMAGE_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "attack_damage_modifier");
-	private static final ResourceLocation ECHELON_ARMOR_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "armor_modifier");
-	private static final ResourceLocation ECHELON_ARMOR_TOUGHNESS_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "armor_toughness_modifier");
-	private static final ResourceLocation ECHELON_MOVEMENT_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "movement_speed_modifier");
-	private static final ResourceLocation ECHELON_FLYING_SPEED_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "flying_speed_modifier");
-	private static final ResourceLocation ECHELON_ATTACK_KNOCKBACK_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "attack_knockback_modifier");
-	private static final ResourceLocation ECHELON_KNOCKBACK_RESISTANCE_MODIFIER = ResourceLocation.fromNamespaceAndPath(EEchelonsApiMod.MODID, "knockback_resistence_modifier");
+	private static final Identifier ECHELON_MAX_HEALTH_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "max_health_modifier");
+	private static final Identifier ECHELON_ATTACK_DAMAGE_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "attack_damage_modifier");
+	private static final Identifier ECHELON_ARMOR_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "armor_modifier");
+	private static final Identifier ECHELON_ARMOR_TOUGHNESS_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "armor_toughness_modifier");
+	private static final Identifier ECHELON_MOVEMENT_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "movement_speed_modifier");
+	private static final Identifier ECHELON_FLYING_SPEED_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "flying_speed_modifier");
+	private static final Identifier ECHELON_ATTACK_KNOCKBACK_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "attack_knockback_modifier");
+	private static final Identifier ECHELON_KNOCKBACK_RESISTANCE_MODIFIER = Identifier.fromNamespaceAndPath(EEchelonsApiMod.MODID, "knockback_resistence_modifier");
 
 	public static final EchelonRegistry REGISTRY = new EchelonRegistry();
 
@@ -115,7 +115,7 @@ public class EchelonManager {
 	 * this method is intended for other mods to make use of, if they have a non-echelon mod registry or would
 	 * like to directly select an echelon to apply to a programmatically spawned mob.
 	 */
-	public static void applyModifications(EchelonRegistry registry, Mob mob, ResourceLocation echelonId, Integer selectedDifficulty) {
+	public static void applyModifications(EchelonRegistry registry, Mob mob, Identifier echelonId, Integer selectedDifficulty) {
 		// NOTE was hasDifficulty(), which is false until the attachment is first written, so nothing was ever
 		// applied. getData() creates the attachment with its default of DIFFICULTY_NOT_SET.
 		if (!hasDifficultyCapability(mob)) {

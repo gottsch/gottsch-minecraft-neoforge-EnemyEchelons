@@ -1,11 +1,21 @@
-# Changelog for Enemy Echelons API 1.21.1 on NeoForge
+# Changelog for Enemy Echelons API on NeoForge
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.1.0] - 2026-11-03
+## [1.1.0] (Minecraft 26.1.2) - 2026-12-21
+
+Ported from Minecraft 1.21.1 to 26.1.2 (NeoForge 26.1.2.130, Java 25,
+GottschCore 2.10.0). Same features and config files as 1.1.0 for 1.21.1.
+
+### Changed
+- Mobs saved in 1.21.1 keep their difficulty and difficulty name, as well as
+  their bonuses (health, damage, armor, speed). NeoForge 26.1 saves this data in
+  a new form; the old form is converted as each mob loads.
+
+## [1.1.0] - 2026-11-03 (Minecraft 1.21.1)
 
 Brings the NeoForge API up to the Forge 1.20.1 API 1.1.0.
 

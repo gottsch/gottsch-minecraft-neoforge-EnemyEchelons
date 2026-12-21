@@ -22,7 +22,7 @@ import com.google.gson.JsonParseException;
 import mod.gottsch.neoforge.eechelons.core.config.EchelonConfigsHolder;
 import mod.gottsch.neoforge.eechelons.core.config.EchelonExclusions;
 import mod.gottsch.neoforge.eechelons.core.config.NameConfigsHolder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -64,7 +64,7 @@ public final class EchelonDataCodecs {
      * @param json
      * @return
      */
-    public static EchelonConfigsHolder.Config decodeEchelonConfig(ResourceLocation id, JsonElement json) {
+    public static EchelonConfigsHolder.Config decodeEchelonConfig(Identifier id, JsonElement json) {
         JsonObject object = object(json, "root", CONFIG_KEYS);
         EchelonConfigsHolder.Config config = new EchelonConfigsHolder.Config();
         config.setId(id.toString());
@@ -136,7 +136,7 @@ public final class EchelonDataCodecs {
      * @param json
      * @return
      */
-    public static NameConfigsHolder.NameConfig decodeNameConfig(ResourceLocation id, JsonElement json) {
+    public static NameConfigsHolder.NameConfig decodeNameConfig(Identifier id, JsonElement json) {
         JsonObject object = object(json, "root", NAME_CONFIG_KEYS);
         NameConfigsHolder.NameConfig config = new NameConfigsHolder.NameConfig();
         config.setId(id.toString());
@@ -168,12 +168,12 @@ public final class EchelonDataCodecs {
     public static EchelonExclusions decodeExclusions(JsonElement json) {
         JsonObject object = object(json, "root", EXCLUSION_KEYS);
         List<String> mods = stringList(object, "mods", EchelonDataCodecs::checkNamespace);
-        List<ResourceLocation> mobs = new ArrayList<>();
+        List<Identifier> mobs = new ArrayList<>();
         stringList(object, "mobs", EchelonDataCodecs::checkMobOrWildcard).forEach(mob -> {
             if (mob.endsWith(":*")) {
                 mods.add(mob.substring(0, mob.indexOf(":")));
             } else {
-                mobs.add(ResourceLocation.parse(mob));
+                mobs.add(Identifier.parse(mob));
             }
         });
         return new EchelonExclusions(mods, mobs);
@@ -301,17 +301,17 @@ public final class EchelonDataCodecs {
     }
 
     private static String checkNamespace(String value) {
-        return !value.isEmpty() && ResourceLocation.isValidNamespace(value) ? null : "expected a mod id";
+        return !value.isEmpty() && Identifier.isValidNamespace(value) ? null : "expected a mod id";
     }
 
     private static String checkMob(String value) {
         return value.contains(":") && isResourceLocation(value) ? null : "expected a mob id, ex. minecraft:zombie";
     }
 
-    // PORT-CHECK: 1.20.1 used ResourceLocation.isValidResourceLocation(String), which 1.21.1 no longer has.
+    // PORT-CHECK: 1.20.1 used Identifier.isValidResourceLocation(String), which 1.21.1 no longer has.
     // tryParse returns null for an invalid id, so this is the same test. Confirm isValidNamespace still exists too.
     private static boolean isResourceLocation(String value) {
-        return ResourceLocation.tryParse(value) != null;
+        return Identifier.tryParse(value) != null;
     }
 
     private static String checkMobOrWildcard(String value) {
